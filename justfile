@@ -1,18 +1,33 @@
+# Justfile setup
+# ================================================================================
 set shell := ["zsh", "-cu"]
 
 PACKAGE := "go-cli-package"
 PACKAGE_BIN := "./bin/" + PACKAGE
 PACKAGE_CMD := "./cmd/" + PACKAGE
 
-# Build
+cli_docs := "bin/go-cli-docs"
+# This repo is go-cli-package itself, so package recipes use the local build
+cli_pack := PACKAGE_BIN
 
 default:
 	@just --choose
 
+_install-docs:
+	@if [ ! -f ./bin/go-cli-docs ]; then \
+		echo "📥 Installing go-cli-docs..."; \
+		GOBIN="{{justfile_directory()}}/bin" "$(go env GOROOT)/bin/go" install github.com/imdevan/go-cli-docs/cmd/go-cli-docs@latest; \
+	fi
+
+
+
+# Build
+# ================================================================================
+
 build:
 	go build -o {{PACKAGE_BIN}} {{PACKAGE_CMD}}
-	@size=$(stat -c %s {{PACKAGE_BIN}} 2>/dev/null || stat -f %z {{PACKAGE_BIN}} 2>/dev/null); \
-	echo "Build size: $(awk "BEGIN {printf \"%.2f MB\", $size/1048576}")"
+	@size=$(wc -c < {{PACKAGE_BIN}}); \
+	echo "Build size: $(awk -v s="$size" 'BEGIN {printf "%.2f MB", s/1048576}')"
 
 build-run:
 	go build -o {{PACKAGE_BIN}} {{PACKAGE_CMD}} && {{PACKAGE_BIN}}
@@ -23,11 +38,22 @@ watch:
 dev-build:
 	go build -gcflags "all=-N -l" -o {{PACKAGE_BIN}} {{PACKAGE_CMD}}
 
-install:
-	install -m 0755 {{PACKAGE_BIN}} /usr/local/bin/{{PACKAGE}}
+# Install local build globally
+install: build
+	@dest=/usr/local/bin/{{PACKAGE}}; \
+	if [ -w "$(dirname $dest)" ] && { [ ! -e "$dest" ] || [ -w "$dest" ]; }; then \
+		install -m 0755 {{PACKAGE_BIN}} "$dest"; \
+	else \
+		echo "🔐 $dest needs elevated permissions, using sudo"; \
+		sudo install -m 0755 {{PACKAGE_BIN}} "$dest"; \
+	fi; \
+	echo "✅ Installed $dest"
 
+# Uninstall local build globally
 uninstall:
-	rm -f /usr/local/bin/{{PACKAGE}}
+	@dest=/usr/local/bin/{{PACKAGE}}; \
+	if [ -w "$(dirname $dest)" ]; then rm -f "$dest"; else sudo rm -f "$dest"; fi; \
+	echo "🗑️  Removed $dest"
 
 test:
 	go test ./...
@@ -39,15 +65,16 @@ clean:
 	rm -rf bin
 
 # Documentation
+# ================================================================================
 
-docs-init args="":
-	go-cli-docs init {{args}}
+docs-init args="": _install-docs
+	{{cli_docs}} init {{args}}
 
-docs-generate args="":
-	go-cli-docs generate {{args}}
+docs-generate args="": _install-docs
+	{{cli_docs}} generate {{args}}
 
-docs-dev args="":
-	go-cli-docs watch {{args}} & cd docs && bun install && bun run dev
+docs-dev args="": _install-docs
+	{{cli_docs}} watch {{args}} & cd docs && bun install && bun run dev
 
 docs-build: docs-generate
 	@echo "🏗️  Building documentation site..."
@@ -61,60 +88,58 @@ docs-clean:
 	@echo "🧹 Cleaning documentation build artifacts..."
 	rm -rf docs/dist docs/.astro docs/node_modules docs/src/content/docs/api
 
-# Github release management
+# Package management
 # ================================================================================
+
+# Rename package based on internal/package/package.toml or pass a config path
+sync args="": build
+	{{cli_pack}} sync {{args}}
 
 # Github tag management
 
 tag-list: build
-	{{PACKAGE_BIN}} tag list
+	{{cli_pack}} tag list
 
 tag version="": build
-	{{PACKAGE_BIN}} tag create {{version}}
+	{{cli_pack}} tag create {{version}}
 
 tag-delete version="": build
-	{{PACKAGE_BIN}} tag delete {{version}}
+	{{cli_pack}} tag delete {{version}}
 
-# Github release
+# Github release (calls tag)
 
 release version="": build
-	{{PACKAGE_BIN}} release {{version}}
-
-
-
-# Package management
-# ================================================================================
+	{{cli_pack}} release {{version}}
 
 # Pipeline init
 
 init-homebrew: build
-	{{PACKAGE_BIN}} init homebrew
+	{{cli_pack}} init homebrew
 
 init-aur: build
-	{{PACKAGE_BIN}} init aur
+	{{cli_pack}} init aur
 
 init: build
-	{{PACKAGE_BIN}} init all
+	{{cli_pack}} init all
 
 # Package updates
 
 update-homebrew version="": build
-	{{PACKAGE_BIN}} update homebrew {{version}}
+	{{cli_pack}} update homebrew {{version}}
 
 update-aur version="": build
-	{{PACKAGE_BIN}} update aur {{version}}
+	{{cli_pack}} update aur {{version}}
 
 update version="": build
-	{{PACKAGE_BIN}} update all {{version}}
-
+	{{cli_pack}} update all {{version}}
 
 # Publish
 
 publish-homebrew version="": build
-	{{PACKAGE_BIN}} publish homebrew {{version}}
+	{{cli_pack}} publish homebrew {{version}}
 
 publish-aur version="": build
-	{{PACKAGE_BIN}} publish aur {{version}}
+	{{cli_pack}} publish aur {{version}}
 
 publish version="": build
-	{{PACKAGE_BIN}} publish all {{version}}
+	{{cli_pack}} publish all {{version}}
