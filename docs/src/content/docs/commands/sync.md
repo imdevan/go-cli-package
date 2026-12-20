@@ -3,7 +3,7 @@ title: sync
 description: Sync project files with package.toml configuration
 ---
 
-Sync project files with package.toml configuration
+Synchronize module path, imports, binary name, cmd directory name, completion examples, and description across files based on package.toml.
 
 ## Usage
 

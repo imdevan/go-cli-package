@@ -24,7 +24,15 @@ const sidebar = [
     { label: 'publish', link: '/commands/publish' },
     { label: 'release', link: '/commands/release' },
     { label: 'sync', link: '/commands/sync' },
-    { label: 'tag', link: '/commands/tag' },
+    {
+      label: 'tag',
+      items: [
+        { label: 'tag', link: '/commands/tag' },
+        { label: 'tag create', link: '/commands/tag-create' },
+        { label: 'tag delete', link: '/commands/tag-delete' },
+        { label: 'tag list', link: '/commands/tag-list' },
+      ],
+    },
     { label: 'update', link: '/commands/update' },
 
   ] },

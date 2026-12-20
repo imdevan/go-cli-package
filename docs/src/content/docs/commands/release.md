@@ -3,7 +3,11 @@ title: release
 description: Build, tag, and publish a GitHub release
 ---
 
-Build, tag, and publish a GitHub release
+End-to-end release automation that:
+  1. Creates and pushes an annotated git tag.
+  2. Builds cross-platform binaries and creates a GitHub release via 'gh'.
+
+Use --skip-tag or --skip-github to omit individual steps.
 
 ## Usage
 
@@ -18,8 +22,8 @@ go-cli-package release [version]
 
 | Flag | Type | Description |
 |------|------|-------------|
-| --skip-tag | bool | Skip git tag creation |
 | --skip-github | bool | Skip GitHub release creation (binaries won't be built) |
+| --skip-tag | bool | Skip git tag creation |
 
 
 ## Source

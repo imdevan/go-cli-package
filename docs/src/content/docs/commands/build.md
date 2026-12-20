@@ -3,7 +3,7 @@ title: build
 description: Build package targets (Go binary and/or AUR PKGBUILD)
 ---
 
-Build package targets (Go binary and/or AUR PKGBUILD)
+Build package targets. By default, both the local Go binary and the AUR PKGBUILD are built/generated.
 
 ## Usage
 

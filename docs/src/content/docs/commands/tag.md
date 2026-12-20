@@ -3,7 +3,7 @@ title: tag
 description: Manage git tags
 ---
 
-Manage git tags
+List, create, or delete annotated git tags and keep the remote in sync.
 
 ## Usage
 
@@ -11,17 +11,6 @@ Manage git tags
 go-cli-package tag [list|create|delete]
 ```
 
-## Flags
-
-
-
-
-| Flag | Type | Description |
-|------|------|-------------|
-| --limit | int | Maximum number of tags to display (0 = all) |
-| --force | bool | Delete and recreate the tag if it already exists |
-
-
 ## Source
 
-See [tag.go](https://github.com/imdevan/go-cli-package/blob/main/cmd/go-cli-package/tag.go) for implementation details.
+See [.](https://github.com/imdevan/go-cli-package/blob/main/cmd/go-cli-package) for implementation details.

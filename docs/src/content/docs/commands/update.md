@@ -3,7 +3,7 @@ title: update
 description: Update package manifests with a new version and checksums
 ---
 
-Update package manifests with a new version and checksums
+Update Homebrew formula and/or AUR PKGBUILD with a new version and SHA256 checksums.
 
 ## Usage
 

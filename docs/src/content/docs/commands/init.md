@@ -3,7 +3,7 @@ title: init
 description: Initialize packaging repositories (Homebrew tap and/or AUR repository)
 ---
 
-Initialize packaging repositories (Homebrew tap and/or AUR repository)
+Initialize packaging repositories for the project. By default, both Homebrew tap and AUR repository are initialized.
 
 ## Usage
 

@@ -37,6 +37,9 @@ go-cli-package
 - [`release`](/commands/release) - Build, tag, and publish a GitHub release
 - [`sync`](/commands/sync) - Sync project files with package.toml configuration
 - [`tag`](/commands/tag) - Manage git tags
+- [`tag-create`](/commands/tag-create) - Create and push an annotated git tag
+- [`tag-delete`](/commands/tag-delete) - Delete a git tag locally and remotely
+- [`tag-list`](/commands/tag-list) - List available git tags
 - [`update`](/commands/update) - Update package manifests with a new version and checksums
 
 ## Source
