@@ -6,6 +6,9 @@ PACKAGE_CMD := "./cmd/" + PACKAGE
 
 # Build
 
+default:
+	@just --choose
+
 build:
 	go build -o {{PACKAGE_BIN}} {{PACKAGE_CMD}}
 	@size=$(stat -c %s {{PACKAGE_BIN}} 2>/dev/null || stat -f %z {{PACKAGE_BIN}} 2>/dev/null); \
